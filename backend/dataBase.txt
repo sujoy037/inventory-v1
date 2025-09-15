@@ -1,0 +1,341 @@
+-- 1. Categories
+CREATE TABLE categories (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+
+-- 2. Subcategories
+CREATE TABLE subcategories (
+    id SERIAL PRIMARY KEY,
+    category_id INTEGER REFERENCES categories(id) ON DELETE CASCADE,
+    name VARCHAR(100) NOT NULL,
+    UNIQUE(category_id, name)
+);
+
+-- 3. Vendors
+CREATE TABLE vendors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL,
+    contact_email VARCHAR(100),
+    phone_number VARCHAR(20)
+);
+
+-- 4. Locations
+CREATE TABLE locations (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT
+);
+
+-- 5. Users (optional)
+CREATE TABLE usr_cd (
+    usr_cd VARCHAR(30) NOT NULL,
+    usr_nm VARCHAR(120),
+    usr_status_cd VARCHAR(30),
+    usr_catg_cd VARCHAR(30),
+    passwd VARCHAR(50) NOT NULL,
+    desig VARCHAR(20) NOT NULL,
+    gpf_no VARCHAR(30) NOT NULL,
+    posting_cd VARCHAR(10) NOT NULL,
+    circle_cd VARCHAR(20),
+    charge_cd VARCHAR(20),
+    group_cd VARCHAR(20),
+    checkpost_cd VARCHAR(20),
+    office_cd VARCHAR(30),
+    range_cd VARCHAR(20),
+    sub_office_cd VARCHAR(20),
+    usr_pwd_creation_dt VARCHAR(30),
+    password_expire_dt VARCHAR(30),
+    policy_enforce VARCHAR(30),
+    hint_qs_cd VARCHAR(20),
+    hint_ans VARCHAR(30),
+    controlling_usr_cd VARCHAR(30),
+    ops_usr_cd VARCHAR(30),
+    ops_dt VARCHAR(30) NOT NULL,
+    hrms_code VARCHAR(15),
+    main_pst_tg VARCHAR(30),
+    main_pst_tg_dt VARCHAR(30),
+    spio_aa VARCHAR(40),
+    spio_aa_tg_dt VARCHAR(30),
+    spio_aa_tg_usr_cd VARCHAR(30),
+    dt_join_cur VARCHAR(30),
+    bio_location_tg VARCHAR(30),
+    bio_location_tg_dt VARCHAR(30),
+    CONSTRAINT usr_cd_pk PRIMARY KEY (usr_cd, posting_cd)
+);
+
+
+-- 6. Assets
+CREATE TABLE assets (
+    id SERIAL PRIMARY KEY,  -- Unique asset identifier
+
+    category_id INTEGER REFERENCES categories(id), -- New: FK to categories
+    subcategory_id INTEGER REFERENCES subcategories(id) ON DELETE SET NULL,  -- FK to subcategories
+    vendor_id INTEGER REFERENCES vendors(id),  -- FK to vendors
+    location_id INTEGER REFERENCES locations(id),  -- FK to locations
+
+    usr_cd VARCHAR(30) NOT NULL,
+    posting_cd VARCHAR(10) NOT NULL,
+
+    asset_tag VARCHAR(100) UNIQUE NOT NULL,  -- Unique asset identifier
+    serial_number VARCHAR(100),
+    model VARCHAR(100),
+    purchase_date DATE,
+    order_no VARCHAR(100),              -- New: Order number
+    order_date DATE,                    -- New: Order date
+    warranty_start DATE,
+    warranty_expiry DATE,
+    status VARCHAR(50),
+    notes TEXT,
+
+    CONSTRAINT fk_assets_usr_cd_posting_cd FOREIGN KEY (usr_cd, posting_cd)
+        REFERENCES usr_cd (usr_cd, posting_cd)
+        ON DELETE RESTRICT
+);
+
+
+
+---7.Circle
+
+CREATE TABLE circle_cd (
+    dist_cd VARCHAR(20),
+    circle_cd VARCHAR(20) NOT NULL,
+    circle_nm VARCHAR(50) NOT NULL,
+    erdc_circle_cd VARCHAR(20),
+    address VARCHAR(200),
+    biometric_location VARCHAR(100),
+    CONSTRAINT circle_cd_pk PRIMARY KEY (circle_cd)
+);
+
+----8.Distic
+CREATE TABLE dist_cd (
+    dist_cd VARCHAR(50) NOT NULL,  -- Adjusted to accommodate longer values
+    dist_nm VARCHAR(20) NOT NULL,
+    CONSTRAINT dist_pk PRIMARY KEY (dist_cd)
+);
+----9.Office
+
+CREATE TABLE office_cd (
+    office_cd VARCHAR(30) NOT NULL,
+    office_nm VARCHAR(60) NOT NULL,
+    address VARCHAR(200),
+    biometric_location VARCHAR(100),
+    CONSTRAINT office_cd_pk PRIMARY KEY (office_cd)
+);
+---10.Designation
+
+CREATE TABLE designation_cd (
+    desig_cd VARCHAR(45),
+    designation VARCHAR(45) NOT NULL,
+    hierarchy VARCHAR(255),
+    appeal_desig_cd VARCHAR(255),
+    CONSTRAINT designation_cd_pk PRIMARY KEY (desig_cd)
+);
+
+
+---11.Role Assign
+CREATE TABLE user_roles_status (
+    id SERIAL PRIMARY KEY,               -- Surrogate unique ID for each record
+    usr_cd VARCHAR(30) NOT NULL,         -- User code
+    charge_cd VARCHAR(30),               -- Charge code (nullable)
+    role_cd VARCHAR(30) NOT NULL,        -- Role code
+    status_cd VARCHAR(30) NOT NULL,      -- Status code
+    office_cd VARCHAR(30),               -- Office code (nullable)
+    circle_cd VARCHAR(30),               -- Circle code (nullable)
+    start_dt DATE NOT NULL,              -- Start date
+    end_dt DATE,                        -- End date (nullable)
+
+    CONSTRAINT fk_role_cd FOREIGN KEY (role_cd)
+        REFERENCES roles(role_cd)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_status_cd FOREIGN KEY (status_cd)
+        REFERENCES status(status_cd)
+        ON DELETE CASCADE,
+
+   
+
+    CONSTRAINT user_roles_status_unique UNIQUE (
+        usr_cd, role_cd, status_cd, start_dt, charge_cd, office_cd, circle_cd
+    )
+);
+INSERT INTO user_roles_status
+  (usr_cd, charge_cd, role_cd, status_cd, office_cd, circle_cd, start_dt, end_dt)
+VALUES
+  ('shyamalc', '24', 'Super Admin', 'Active', NULL, NULL, '2025-09-12', NULL);
+
+INSERT INTO user_roles_status
+  (usr_cd, charge_cd, role_cd, status_cd, office_cd, circle_cd, start_dt, end_dt)
+VALUES
+  ('sonalipal007', '40', 'ISD', 'Active', NULL, NULL, '2025-09-12', NULL);
+
+
+----12.Role
+
+CREATE TABLE roles (
+    role_cd VARCHAR(10) PRIMARY KEY,  -- Role code (ISD, Employee, ADIN, etc.)
+    role_name VARCHAR(50) NOT NULL    -- Role name (descriptive name)
+);
+
+---13.Role Status
+CREATE TABLE status (
+    status_cd VARCHAR(10) PRIMARY KEY,  -- Status code (Active, Inactive, etc.)
+    status_name VARCHAR(50) NOT NULL    -- Status description (Active, Inactive)
+);
+
+-- Insert valid status codes
+INSERT INTO status (status_cd, status_name) VALUES
+  ('Assign', 'Asset is assigned'),
+  ('Active', 'Active status'),
+  ('Inactive', 'Inactive status'),
+  ('Returned', 'Asset has been returned')
+ON CONFLICT DO NOTHING;
+
+---14.Role Insert
+
+-- Insert roles into the roles table
+INSERT INTO roles (role_cd, role_name) VALUES
+('ISD', 'ISD'),
+('Employee', 'Employee'),
+('Admin', 'Admin');
+
+---15.Charge
+CREATE TABLE charge_cd (
+    dist_cd VARCHAR(20),
+    circle_cd VARCHAR(20) NOT NULL,
+    charge_cd VARCHAR(20) NOT NULL,
+    charge_nm VARCHAR(25) NOT NULL,
+    office_cd VARCHAR(20),
+    erdci_charge_cd VARCHAR(20),
+    address VARCHAR(200),
+    biometric_location VARCHAR(100),
+    CONSTRAINT charge_cd_pk PRIMARY KEY (charge_cd)
+);
+---16. 
+
+
+CREATE TABLE asset_assignments (
+    assignment_id VARCHAR(100) PRIMARY KEY,
+
+    category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,
+    subcategory_id INTEGER REFERENCES subcategories(id) ON DELETE SET NULL,
+    vendor_id INTEGER REFERENCES vendors(id) ON DELETE SET NULL,
+    location_id INTEGER REFERENCES locations(id) ON DELETE SET NULL,
+
+    asset_tag VARCHAR(100) NOT NULL,
+
+    name_of_user VARCHAR(120) NOT NULL,
+    building VARCHAR(100),
+    floor VARCHAR(50),
+    room_no VARCHAR(50),
+
+    assignment_date DATE NOT NULL,
+
+    hrms_id_of_user VARCHAR(30) NOT NULL,
+
+    usr_cd VARCHAR(30),
+    posting_cd VARCHAR(10),
+
+    status_cd VARCHAR(10),
+
+    office_cd VARCHAR(30),        -- ✅ nullable
+    office_type VARCHAR(20),      -- ✅ required for composite FK, also nullable
+
+    logdate TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    -- Foreign key constraints
+    CONSTRAINT fk_usr FOREIGN KEY (usr_cd, posting_cd)
+        REFERENCES usr_cd (usr_cd, posting_cd)
+        ON DELETE SET NULL,
+
+    CONSTRAINT fk_status FOREIGN KEY (status_cd)
+        REFERENCES status(status_cd),
+
+    CONSTRAINT fk_all_offices FOREIGN KEY (office_cd, office_type)
+        REFERENCES all_offices(office_cd, office_type)
+        ON DELETE SET NULL
+);
+
+CREATE TABLE asset_assign_user (
+    assignment_id VARCHAR(50) PRIMARY KEY,   -- No SERIAL anymore, will be generated in backend
+
+    category_id INTEGER,
+    subcategory_id INTEGER,
+   
+    asset_tag VARCHAR(100) NOT NULL,
+
+    office_cd VARCHAR(30),
+
+    hrms_id VARCHAR(30) NOT NULL,
+    user_name VARCHAR(120) NOT NULL,
+
+    assigned_on DATE NOT NULL DEFAULT CURRENT_DATE,
+    returned_on DATE,
+
+    status VARCHAR(10),
+
+    usr_cd VARCHAR(50),
+    posting_cd VARCHAR(50),
+
+    CONSTRAINT fk_asset_assign_category FOREIGN KEY (category_id)
+        REFERENCES categories(id)
+        ON DELETE SET NULL,
+
+    CONSTRAINT fk_asset_assign_subcategory FOREIGN KEY (subcategory_id)
+        REFERENCES subcategories(id)
+        ON DELETE SET NULL
+
+   
+);
+
+
+
+
+DROP TABLE IF EXISTS asset_complaints CASCADE;
+
+CREATE TABLE asset_complaints (
+    id SERIAL PRIMARY KEY,
+
+    assignment_id VARCHAR(100) NOT NULL,
+    complaint_type VARCHAR(100) NOT NULL,
+    complaint_description TEXT NOT NULL,
+
+    complaint_status VARCHAR(30) DEFAULT 'Open', -- e.g. Open, In Progress, Resolved
+    priority VARCHAR(20) DEFAULT 'Medium',       -- e.g. Low, Medium, High
+    complaint_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    resolved_date TIMESTAMP,
+
+    technician VARCHAR(100),
+    resolution_notes TEXT,
+
+    -- Snapshots from asset_assignments
+    category_id INTEGER,
+    subcategory_id INTEGER,
+    location_id INTEGER,
+    usr_cd VARCHAR(30),
+    posting_cd VARCHAR(10),
+
+    -- Foreign Keys
+    CONSTRAINT fk_complaint_assignment FOREIGN KEY (assignment_id)
+        REFERENCES asset_assignments(assignment_id) ON DELETE CASCADE,
+
+    CONSTRAINT fk_complaint_category FOREIGN KEY (category_id)
+        REFERENCES categories(id) ON DELETE SET NULL,
+
+    CONSTRAINT fk_complaint_subcategory FOREIGN KEY (subcategory_id)
+        REFERENCES subcategories(id) ON DELETE SET NULL,
+
+    CONSTRAINT fk_complaint_location FOREIGN KEY (location_id)
+        REFERENCES locations(id) ON DELETE SET NULL,
+
+    CONSTRAINT fk_complaint_user FOREIGN KEY (usr_cd, posting_cd)
+        REFERENCES usr_cd(usr_cd, posting_cd) ON DELETE SET NULL
+);
+DROP TABLE IF EXISTS all_offices;
+
+CREATE TABLE all_offices (
+    office_cd VARCHAR(20),
+    office_nm VARCHAR(100),
+    office_type VARCHAR(20),
+    PRIMARY KEY (office_cd, office_type)
+);

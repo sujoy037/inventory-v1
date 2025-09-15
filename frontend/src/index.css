@@ -1,0 +1,152 @@
+/* Generic */
+/* body {
+  background-color: #fff;
+
+  margin: 0;
+  overflow: hidden;
+} */
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+
+/* Landing hero background (use your own image if you like) */
+.landing-hero {
+  min-height: 70vh;
+  background: radial-gradient(
+    ellipse at 20% 10%,
+    #e9f2ff 0%,
+    #ffffff 60%
+  ); /*url("/img/landing.jpg")*/
+  background-size: cover;
+  background-position: center;
+}
+
+/* Feature wheel */
+.feature-wheel {
+  position: relative;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  background: #f8fbff;
+  border: 8px solid #e6f0ff;
+}
+.feature-wheel .wheel-center {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  border: 6px solid #e6f0ff;
+}
+
+.feature-wheel .wheel-item {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  font-size: 0.9rem;
+  text-align: center;
+  padding: 0.5rem;
+}
+.feature-wheel .wheel-item svg {
+  margin-bottom: 6px;
+}
+
+/* place around the circle */
+.wheel-1 {
+  top: -10px;
+  left: 150px;
+}
+.wheel-2 {
+  top: 40px;
+  right: -20px;
+}
+.wheel-3 {
+  top: 160px;
+  right: -30px;
+}
+.wheel-4 {
+  bottom: 60px;
+  right: 10px;
+}
+.wheel-5 {
+  bottom: -10px;
+  left: 150px;
+}
+.wheel-6 {
+  bottom: 60px;
+  left: 0px;
+}
+.wheel-7 {
+  top: 160px;
+  left: -30px;
+}
+.wheel-8 {
+  top: 40px;
+  left: -20px;
+}
+.wheel-9 {
+  top: 260px;
+  left: 280px;
+}
+
+/* Responsive tweaks */
+@media (max-width: 991px) {
+  .feature-wheel {
+    width: 320px;
+    height: 320px;
+  }
+  .feature-wheel .wheel-item {
+    width: 100px;
+    height: 100px;
+  }
+  .wheel-1 {
+    top: -12px;
+    left: 110px;
+  }
+  .wheel-2 {
+    top: 20px;
+    right: -20px;
+  }
+  .wheel-3 {
+    top: 130px;
+    right: -25px;
+  }
+  .wheel-4 {
+    bottom: 40px;
+    right: -10px;
+  }
+  .wheel-5 {
+    bottom: -12px;
+    left: 110px;
+  }
+  .wheel-6 {
+    bottom: 40px;
+    left: -10px;
+  }
+  .wheel-7 {
+    top: 130px;
+    left: -25px;
+  }
+  .wheel-8 {
+    top: 20px;
+    left: -20px;
+  }
+  .wheel-9 {
+    top: 220px;
+    left: 210px;
+  }
+}
